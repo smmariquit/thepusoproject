@@ -6,6 +6,8 @@
     <!-- Developers Grid -->
     <div id="developers" class="container mt-5">
         <h2 class="text-center mb-4">Our Volunteer Developers</h2>
+        {% set search_placeholder = 'Search volunteers by name or role...' %}
+        {% include 'partials/_search.html' %}
         <div class="row">
             {% for v in volunteers %}
             <div class="col-md-4 mb-4 searchable-item" data-search="{{ v['name'] }} {{ v['role'] or '' }}">

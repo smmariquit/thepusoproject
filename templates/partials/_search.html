@@ -1,0 +1,62 @@
+{# Shared live-search box for card grids.
+
+   Usage in a page template:
+     {% set search_placeholder = 'Search mentors...' %}
+     {% include 'partials/_search.html' %}
+     ...then give every filterable card column:
+     class="... searchable-item" data-search="keywords for matching"
+
+   Filters elements carrying .searchable-item against data-search plus
+   visible .card-title / .card-text content. Same pattern as the inline
+   search on barangaydep.html, generalized so pages stop copy-pasting it.
+#}
+<style>
+    .search-box {
+        max-width: 500px;
+        margin: 0 auto 2rem;
+    }
+    .search-input {
+        width: 100%;
+        padding: 12px 18px;
+        border: 2px solid #e9ecef;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.15s ease;
+    }
+    .search-input:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    }
+    .searchable-item.search-hidden {
+        display: none !important;
+    }
+</style>
+<div class="search-box">
+    <label for="cardSearchInput" class="visually-hidden">Search</label>
+    <input type="search" class="search-input" id="cardSearchInput"
+           placeholder="{{ search_placeholder | default('Search...') }}"
+           autocomplete="off">
+</div>
+<div id="searchNoResults" class="text-center text-muted py-5 d-none">
+    <i class="fas fa-search fa-2x mb-3" aria-hidden="true"></i>
+    <p class="mb-0">No matches. Try a different name or keyword.</p>
+</div>
+<script>
+    document.getElementById('cardSearchInput').addEventListener('input', function () {
+        const term = this.value.toLowerCase().trim();
+        const items = document.querySelectorAll('.searchable-item');
+        let visible = 0;
+        items.forEach(function (item) {
+            const haystack = [
+                item.getAttribute('data-search') || '',
+                item.querySelector('.card-title')?.textContent || '',
+                item.querySelector('.card-text')?.textContent || ''
+            ].join(' ').toLowerCase();
+            const match = haystack.includes(term);
+            item.classList.toggle('search-hidden', !match);
+            if (match) visible++;
+        });
+        document.getElementById('searchNoResults').classList.toggle('d-none', visible > 0);
+    });
+</script>
