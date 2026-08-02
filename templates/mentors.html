@@ -6,6 +6,8 @@
     <!-- Mentors Grid -->
     <div id="mentors" class="container mt-5">
         <h2 class="text-center mb-5">Our Mentors</h2>
+        {% set search_placeholder = 'Search mentors by name or topic...' %}
+        {% include 'partials/_search.html' %}
         <div class="row">
             {% for m in mentors %}
             <div class="col-md-4 mb-5 searchable-item" data-search="{{ m['name'] }} {{ m['topics'] or '' }}">
