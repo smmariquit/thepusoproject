@@ -200,6 +200,25 @@ def ensure_datajobs_table_exists(db):
     db.commit()
     cur.close()
 
+def ensure_seeded(table, ddl, columns, rows):
+    """Create a content table if missing and insert seed rows only when it is empty.
+
+    Seed data lives in code because *.db files are gitignored; a fresh clone
+    gets a populated page on first request with no manual steps. The seed only
+    fires on an empty table, so rows edited later (e.g. via a future admin
+    panel) are never overwritten.
+    """
+    db = get_db()
+    db.execute(ddl)
+    if db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] == 0:
+        placeholders = ','.join('?' * len(columns))
+        db.executemany(
+            f'INSERT INTO {table} ({",".join(columns)}) VALUES ({placeholders})',
+            rows,
+        )
+        db.commit()
+
+
 def get_py4e_completion_counts(db):
     """Get completion counts for all PY4E lessons."""
     cur = db.cursor()
@@ -671,9 +690,36 @@ def contact():
 def barangaydep():
     return render_template('barangaydep.html')
 
+VOLUNTEERS_DDL = '''
+    CREATE TABLE IF NOT EXISTS volunteers (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        role TEXT,
+        image TEXT,
+        github_url TEXT,
+        linkedin_url TEXT
+    )
+'''
+
+VOLUNTEERS_SEED = [
+    ('Billymer Salamat', 'Volunteer Lead Web Developer', 'TPP-Billy.png',
+     'https://github.com/floodro', 'https://www.linkedin.com/in/billysalamat/'),
+    ('China Mae Gonzales', 'Volunteer Web Developer', 'TPP-Cheena.png',
+     'https://github.com/chinagonzales', 'https://www.linkedin.com/in/china-mae-gonzales/'),
+    ('Caryll Labay', 'Volunteer Web Developer', 'TPP-Cali.png',
+     'https://github.com/caryll-labay', 'https://www.linkedin.com/in/caryll-labay/'),
+    ('Herald Labial', 'Volunteer Web Developer', 'TPP-Herald.png',
+     'https://github.com/harkDherald', 'https://www.linkedin.com/in/herald-labial-7860a7135/'),
+]
+
+
 @app.route('/developers')
 def developers():
-    return render_template('developers.html')
+    ensure_seeded('volunteers', VOLUNTEERS_DDL,
+                  ['name', 'role', 'image', 'github_url', 'linkedin_url'],
+                  VOLUNTEERS_SEED)
+    volunteers = get_db().execute('SELECT * FROM volunteers ORDER BY id').fetchall()
+    return render_template('developers.html', volunteers=volunteers)
 
 if __name__ == '__main__':
     #init_db()
