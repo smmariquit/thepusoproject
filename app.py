@@ -200,6 +200,25 @@ def ensure_datajobs_table_exists(db):
     db.commit()
     cur.close()
 
+def ensure_seeded(table, ddl, columns, rows):
+    """Create a content table if missing and insert seed rows only when it is empty.
+
+    Seed data lives in code because *.db files are gitignored; a fresh clone
+    gets a populated page on first request with no manual steps. The seed only
+    fires on an empty table, so rows edited later (e.g. via a future admin
+    panel) are never overwritten.
+    """
+    db = get_db()
+    db.execute(ddl)
+    if db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] == 0:
+        placeholders = ','.join('?' * len(columns))
+        db.executemany(
+            f'INSERT INTO {table} ({",".join(columns)}) VALUES ({placeholders})',
+            rows,
+        )
+        db.commit()
+
+
 def get_py4e_completion_counts(db):
     """Get completion counts for all PY4E lessons."""
     cur = db.cursor()
@@ -621,9 +640,45 @@ def update(username):
             "update.html", username=username, user=user, lessons=lessons
         )
 
+CERTIFIED_DDL = '''
+    CREATE TABLE IF NOT EXISTS certified (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        certification TEXT,
+        cert_image TEXT,
+        badge_url TEXT,
+        linkedin_url TEXT
+    )
+'''
+
+# Union of the certificate cards on the live page and the fuller roster that
+# lived in the retired "deptalents copy.html" table (names, accomplishments,
+# LinkedIn links). Rows without a certificate image or badge render with a
+# placeholder until one exists.
+CERTIFIED_SEED = [
+    ('Jun Miano', 'DEP-101, DEP-102, DEP-104, DEP-202', 'certificates/jun_miano_cert.png',
+     'https://au.badgr.com/public/assertions/zYwLJ5xzQI6hIymqRgNu9A',
+     'https://www.linkedin.com/in/junmiano1202/'),
+    ('Noel Adante', 'DEP-101, DEP-102, DEP-104', 'certificates/noel_adante_cert.png',
+     'https://au.badgr.com/public/assertions/oVElee3ERUqTStltVgoTMA', None),
+    ('Mark Anthony Reside', None, 'certificates/mark_reside_cert.png',
+     'https://au.badgr.com/public/assertions/--t_JL3tRQisJ2r4MksPvQ', None),
+    ('Billymer Salamat', 'DEP-105', None, None,
+     'https://www.linkedin.com/in/billysalamat/'),
+    ('Ronald August Pino', 'DEP-101, DEP-103', None, None, None),
+    ('John Ryan Rodriguez', 'DEP-101, DEP-102', None, None, None),
+    ('John Harry M. Duavis', 'DEP-101, DEP-102', None, None, None),
+    ('Jhamil Gutierrez', 'DEP-101, DEP-102', None, None, None),
+]
+
+
 @app.route('/deptalents')
 def deptalents():
-    return render_template('deptalents.html')
+    ensure_seeded('certified', CERTIFIED_DDL,
+                  ['name', 'certification', 'cert_image', 'badge_url', 'linkedin_url'],
+                  CERTIFIED_SEED)
+    certified = get_db().execute('SELECT * FROM certified ORDER BY id').fetchall()
+    return render_template('deptalents.html', certified=certified)
 
 @app.route('/datadeepdive')
 def datadeepdive():
