@@ -5,41 +5,40 @@
 {% block content %}
 <div class="container mt-5">
     <h1 class="text-center mb-4">DEP Talents</h1>
+    {% set search_placeholder = 'Search certified builders by name or badge...' %}
+    {% include 'partials/_search.html' %}
     <div class="row justify-content-center">
-
-        <!-- Jun Miano -->
-        <div class="col-md-5 mb-4">
-            <div class="card shadow">
-                <img src="{{ url_for('static', filename='certificates/jun_miano_cert.png') }}" class="card-img-top" alt="Jun Miano Certificate">
+        {% for p in certified %}
+        <div class="col-md-4 mb-4 searchable-item" data-search="{{ p['name'] }} {{ p['certification'] or '' }}">
+            <div class="card shadow h-100">
+                {% if p['cert_image'] %}
+                <div class="ratio ratio-4x3">
+                    <img src="{{ url_for('static', filename=p['cert_image']) }}" class="object-fit-cover" alt="{{ p['name'] }} certificate">
+                </div>
+                {% else %}
+                <div class="ratio ratio-4x3 bg-light">
+                    <i class="fas fa-award fa-3x text-secondary d-flex align-items-center justify-content-center" aria-hidden="true"></i>
+                </div>
+                {% endif %}
                 <div class="card-body text-center">
-                    <a href="https://au.badgr.com/public/assertions/zYwLJ5xzQI6hIymqRgNu9A"
-                       class="btn btn-primary" target="_blank">View Badge</a>
+                    <h5 class="card-title">{{ p['name'] }}</h5>
+                    {% if p['certification'] %}
+                    <p class="card-text text-muted">{{ p['certification'] }}</p>
+                    {% endif %}
+                    <div class="d-flex justify-content-center">
+                        {% if p['badge_url'] %}
+                        <a href="{{ p['badge_url'] }}" class="btn btn-primary btn-sm me-2" target="_blank">View Badge</a>
+                        {% endif %}
+                        {% if p['linkedin_url'] %}
+                        <a href="{{ p['linkedin_url'] }}" class="btn btn-outline-primary btn-sm" target="_blank" aria-label="{{ p['name'] }} on LinkedIn">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- Noel Adante -->
-        <div class="col-md-5 mb-4">
-            <div class="card shadow">
-                <img src="{{ url_for('static', filename='certificates/noel_adante_cert.png') }}" class="card-img-top" alt="Noel Adante Certificate">
-                <div class="card-body text-center">
-                    <a href="https://au.badgr.com/public/assertions/oVElee3ERUqTStltVgoTMA"                    
-                       class="btn btn-primary" target="_blank">View Badge</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mark Anthony Reside -->
-        <div class="col-md-5 mb-4">
-            <div class="card shadow">
-                <img src="{{ url_for('static', filename='certificates/mark_reside_cert.png') }}" class="card-img-top" alt="Mark Anthony Reside Certificate">
-                <div class="card-body text-center">
-                    <a href="https://au.badgr.com/public/assertions/--t_JL3tRQisJ2r4MksPvQ"                    
-                       class="btn btn-primary" target="_blank">View Badge</a>
-                </div>
-            </div>
-        </div>
-
+        {% endfor %}
     </div>
 </div>
 {% endblock %}
