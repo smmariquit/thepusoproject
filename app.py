@@ -200,6 +200,25 @@ def ensure_datajobs_table_exists(db):
     db.commit()
     cur.close()
 
+def ensure_seeded(table, ddl, columns, rows):
+    """Create a content table if missing and insert seed rows only when it is empty.
+
+    Seed data lives in code because *.db files are gitignored; a fresh clone
+    gets a populated page on first request with no manual steps. The seed only
+    fires on an empty table, so rows edited later (e.g. via a future admin
+    panel) are never overwritten.
+    """
+    db = get_db()
+    db.execute(ddl)
+    if db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] == 0:
+        placeholders = ','.join('?' * len(columns))
+        db.executemany(
+            f'INSERT INTO {table} ({",".join(columns)}) VALUES ({placeholders})',
+            rows,
+        )
+        db.commit()
+
+
 def get_py4e_completion_counts(db):
     """Get completion counts for all PY4E lessons."""
     cur = db.cursor()
@@ -674,6 +693,57 @@ def barangaydep():
 @app.route('/developers')
 def developers():
     return render_template('developers.html')
+
+PROJECTS_DDL = '''
+    CREATE TABLE IF NOT EXISTS projects (
+        id INTEGER PRIMARY KEY,
+        added TEXT,
+        name TEXT NOT NULL,
+        description TEXT,
+        url TEXT,
+        type TEXT,
+        contributor TEXT,
+        contributor_linkedin TEXT,
+        assignee TEXT,
+        status TEXT
+    )
+'''
+
+# Carried over from the project table in the pre-rewrite pusoprojects.html.
+# Descriptions and contributor LinkedIn URLs were never recorded there; they
+# stay NULL until filled in (e.g. via the #142 admin panel).
+PROJECTS_SEED = [
+    ('2025 Jan', 'IoT Monitoring of Flood Prone Areas', None, None, 'Data Analysis', 'Myk Ogbinar', None, None, 'To do'),
+    ('2025 Jan', 'Urban Planning', None, None, 'Data Analysis', 'Michael Joshua Vargas', None, None, 'To do'),
+    ('2025 Jan', 'Walkable Streets', None, None, 'Data Analysis', 'Gwyneth Mendoza', None, None, 'To do'),
+    ('2025 Jan', 'Disaster Risk Reduction and Management', None, None, 'Data Analysis', 'Gwyneth Mendoza', None, None, 'To do'),
+    ('2025 Jan', 'Monitoring of Arable Land in aid of Food Security', None, None, 'Data Analysis', 'Gwyneth Mendoza', None, None, 'To do'),
+    ('2025 Jan', 'AI-powered Renewable Energy Site Reduction using Satellite and LiDAR Imaging', None, None, 'Data Analysis', 'Nixon Quesada', None, None, 'To do'),
+    ('2025 Jan', 'Precision Agriculture', None, None, 'Data Analysis', 'Orville Dulay Hombrebueno', None, None, 'To do'),
+    ('2025 Jan', 'Education, Health and Employment', None, None, 'Data Analysis', 'Katherine Bulac', None, None, 'To do'),
+    ('2025 Jan', 'Philippine News Analysis', None, None, 'Data Analysis', 'Unknown', None, None, 'To do'),
+    ('2025 Jan', 'Poverty Analysis', None, None, 'Data Analysis', 'Unknown', None, None, 'To do'),
+    ('2025 Jan', 'Traffic Management', None, None, 'Data Analysis', 'Kyle Escosia', None, None, 'To do'),
+    ('2025 Jan', 'Barangay Appointment App', None, 'https://github.com/dataengineeringpilipinas/dep-ticketing', 'Web App', 'Jun Miano', None, 'Engramar Bollas', 'Completed'),
+    ('2025 Jan', 'Barangay Tanod Tracker', None, 'https://github.com/dataengineeringpilipinas/dep-tracker', 'Web App', 'Engramar Bollas', None, 'Engramar Bollas', 'Completed'),
+    ('2025 Jan', 'The PUSO Project Website', None, 'https://www.thepusoproject.ph/', 'Web App', 'Engramar Bollas', None, 'DEP', 'Ongoing'),
+    ('2025 Jan', 'Oil Spill Detection', None, 'https://www.kaggle.com/code/daniellebagaforomeer/oil-detection-in-sentinel-1-satellite-images', 'Data Hub', 'Danielle Meere', None, 'Danielle Meere', 'Completed'),
+    ('2025 Jan', 'Analysis of emigration trends', None, 'https://github.com/dataengineeringpilipinas/datahub/blob/main/docs/projects/emigrant-country-dashboard.md', 'Data Hub', 'Chris Formoso', None, 'Chris Formoso', 'Completed'),
+    ('2025 Jan', 'Foreign Spouse Exploratory Data Analysis', None, 'https://github.com/Junmiano/DEP/tree/main', 'Data Hub', 'Jun Miano', None, 'Jun Miano', 'Completed'),
+    ('2025 Jan', 'Tropical Storm Simulator', None, 'https://github.com/TreacherousDev/Stormchaser', 'Data Hub', 'Noel Adante', None, 'Noel Adante', 'Completed'),
+    ('2025 Jan', 'Global Financial Inclusion Insights', None, 'https://github.com/jarcelao/global-financial-inclusion', 'Data Hub', 'Jericho Arcelao', None, 'Jericho Arcelao', 'Completed'),
+    ('2025 Jan', 'Dutch Work Visa Sponsor Search', None, 'https://github.com/rowanjacobscode/Dutch-Recognised-sponsors', 'Data Hub', 'Rowan Jacobs', None, 'Rowan Jacobs', 'Completed'),
+]
+
+
+@app.route('/pusoprojects')
+def pusoprojects():
+    ensure_seeded('projects', PROJECTS_DDL,
+                  ['added', 'name', 'description', 'url', 'type', 'contributor',
+                   'contributor_linkedin', 'assignee', 'status'],
+                  PROJECTS_SEED)
+    projects = get_db().execute('SELECT * FROM projects ORDER BY id').fetchall()
+    return render_template('pusoprojects.html', projects=projects)
 
 if __name__ == '__main__':
     #init_db()
