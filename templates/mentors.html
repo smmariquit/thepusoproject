@@ -7,82 +7,35 @@
     <div id="mentors" class="container mt-5">
         <h2 class="text-center mb-5">Our Mentors</h2>
         <div class="row">
-            <!-- Mentor 1 -->
-            <div class="col-md-4 mb-5">
+            {% for m in mentors %}
+            <div class="col-md-4 mb-5 searchable-item" data-search="{{ m['name'] }} {{ m['topics'] or '' }}">
                 <div class="card border-0 shadow-sm h-100">
-                    <div class="text-center">
-                        <img src="{{ url_for('static', filename='TPPM-Engramar.png') }}" class="img-fluid" style="width: 800px; max-width: 100%; height: auto;" alt="Engramar Bollas">
+                    {% if m['image'] %}
+                    <div class="ratio ratio-1x1">
+                        <img src="{{ url_for('static', filename=m['image']) }}" class="object-fit-cover" alt="{{ m['name'] }}">
                     </div>
+                    {% else %}
+                    <div class="ratio ratio-1x1 bg-light">
+                        <i class="fas fa-user fa-3x text-secondary d-flex align-items-center justify-content-center" aria-hidden="true"></i>
+                    </div>
+                    {% endif %}
                     <div class="card-body text-center">
-                        <h5 class="card-title mt-3">Engramar Bollas</h5>
-                        <p class="text-muted mb-3">Python for Everybody Course | Intro to Flask</p>
+                        <h5 class="card-title mt-3">{{ m['name'] }}</h5>
+                        <p class="text-muted mb-3">{{ m['topics'] }}</p>
                         <div class="d-flex justify-content-center mb-3">
-                            <a href="https://koalendar.com/e/meet-with-code-sydney" target="_blank" class="btn btn-primary btn-sm me-2">Book a session</a>
-                            <a href="https://linkedin.com/in/engramarbollas" target="_blank" class="btn btn-outline-primary btn-sm">
+                            {% if m['booking_url'] %}
+                            <a href="{{ m['booking_url'] }}" target="_blank" class="btn btn-primary btn-sm me-2">Book a session</a>
+                            {% endif %}
+                            {% if m['linkedin_url'] %}
+                            <a href="{{ m['linkedin_url'] }}" target="_blank" class="btn btn-outline-primary btn-sm" aria-label="{{ m['name'] }} on LinkedIn">
                                 <i class="fab fa-linkedin"></i>
                             </a>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Mentor 2 -->
-            <div class="col-md-4 mb-5">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="text-center">
-                        <img src="{{ url_for('static', filename='TPPM-Jun.png') }}" class="img-fluid" style="width: 800px; max-width: 100%; height: auto;" alt="Jun Miano">
-                    </div>
-                    <div class="card-body text-center">
-                        <h5 class="card-title mt-3">Jun Miano</h5>
-                        <p class="text-muted mb-3">Python for Everybody Course</p>
-                        <div class="d-flex justify-content-center mb-3">
-                            <a href="https://koalendar.com/e/py4e-with-junmiano" target="_blank" class="btn btn-primary btn-sm me-2">Book a session</a>
-                            <a href="https://www.linkedin.com/in/junmiano1202/" target="_blank" class="btn btn-outline-primary btn-sm">
-                                <i class="fab fa-linkedin"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Mentor 3 -->
-            <div class="col-md-4 mb-5">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="text-center">
-                        <img src="{{ url_for('static', filename='TPPM-Jo.png') }}" class="img-fluid" style="width: 800px; max-width: 100%; height: auto;" alt="Jose Reyes">
-                    </div>
-                    <div class="card-body text-center">
-                        <h5 class="card-title mt-3">Jose '𝒥𝒪' Reyes</h5>
-                        <p class="text-muted mb-3">AI | Machine Learning</p>
-                        <div class="d-flex justify-content-center mb-3">
-                            <a href="https://tidycal.com/jaeyow/30-minute-catch-up" target="_blank" class="btn btn-primary btn-sm me-2">Book a session</a>
-                            <a href="https://www.linkedin.com/in/joreyes/" target="_blank" class="btn btn-outline-primary btn-sm">
-                                <i class="fab fa-linkedin"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mentor 4 -->
-            <div class="col-md-4 mb-5">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="text-center">
-                        <img src="{{ url_for('static', filename='TPPM-Ardee.png') }}" class="img-fluid" style="width: 800px; max-width: 100%; height: auto;" alt="Ardee Aram">
-                    </div>
-                    <div class="card-body text-center">
-                        <h5 class="card-title mt-3">Ardee Aram</h5>
-                        <p class="text-muted mb-3">LLM Integration | RAG</p>
-                        <div class="d-flex justify-content-center mb-3">
-                            <a href="https://tidycal.com/ardeearam/30-minute-meeting" target="_blank" class="btn btn-primary btn-sm me-2">Book a session</a>
-                            <a href="https://www.linkedin.com/in/ardeearam/" target="_blank" class="btn btn-outline-primary btn-sm">
-                                <i class="fab fa-linkedin"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+            {% endfor %}
         </div>
     </div>
 {% endblock %}
