@@ -200,6 +200,25 @@ def ensure_datajobs_table_exists(db):
     db.commit()
     cur.close()
 
+def ensure_seeded(table, ddl, columns, rows):
+    """Create a content table if missing and insert seed rows only when it is empty.
+
+    Seed data lives in code because *.db files are gitignored; a fresh clone
+    gets a populated page on first request with no manual steps. The seed only
+    fires on an empty table, so rows edited later (e.g. via a future admin
+    panel) are never overwritten.
+    """
+    db = get_db()
+    db.execute(ddl)
+    if db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] == 0:
+        placeholders = ','.join('?' * len(columns))
+        db.executemany(
+            f'INSERT INTO {table} ({",".join(columns)}) VALUES ({placeholders})',
+            rows,
+        )
+        db.commit()
+
+
 def get_py4e_completion_counts(db):
     """Get completion counts for all PY4E lessons."""
     cur = db.cursor()
@@ -647,9 +666,36 @@ def datadeepdive():
 def datamasters():
     return render_template('datamasters.html')
 
+MENTORS_DDL = '''
+    CREATE TABLE IF NOT EXISTS mentors (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        topics TEXT,
+        image TEXT,
+        booking_url TEXT,
+        linkedin_url TEXT
+    )
+'''
+
+MENTORS_SEED = [
+    ('Engramar Bollas', 'Python for Everybody Course | Intro to Flask', 'TPPM-Engramar.png',
+     'https://koalendar.com/e/meet-with-code-sydney', 'https://linkedin.com/in/engramarbollas'),
+    ('Jun Miano', 'Python for Everybody Course', 'TPPM-Jun.png',
+     'https://koalendar.com/e/py4e-with-junmiano', 'https://www.linkedin.com/in/junmiano1202/'),
+    ("Jose '𝒥𝒪' Reyes", 'AI | Machine Learning', 'TPPM-Jo.png',
+     'https://tidycal.com/jaeyow/30-minute-catch-up', 'https://www.linkedin.com/in/joreyes/'),
+    ('Ardee Aram', 'LLM Integration | RAG', 'TPPM-Ardee.png',
+     'https://tidycal.com/ardeearam/30-minute-meeting', 'https://www.linkedin.com/in/ardeearam/'),
+]
+
+
 @app.route('/mentors')
 def mentors():
-    return render_template('mentors.html')
+    ensure_seeded('mentors', MENTORS_DDL,
+                  ['name', 'topics', 'image', 'booking_url', 'linkedin_url'],
+                  MENTORS_SEED)
+    mentors = get_db().execute('SELECT * FROM mentors ORDER BY id').fetchall()
+    return render_template('mentors.html', mentors=mentors)
 
 @app.route('/blogs')
 def blogs():
