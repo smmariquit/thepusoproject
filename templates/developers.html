@@ -7,79 +7,37 @@
     <div id="developers" class="container mt-5">
         <h2 class="text-center mb-4">Our Volunteer Developers</h2>
         <div class="row">
-            <!-- Developer 1 -->
-            <div class="col-md-4 mb-4">
-                <div class="card">
-                    <img src="{{ url_for('static', filename='TPP-Billy.png') }}" class="card-img-top" alt="Mentor 1">
+            {% for v in volunteers %}
+            <div class="col-md-4 mb-4 searchable-item" data-search="{{ v['name'] }} {{ v['role'] or '' }}">
+                <div class="card h-100">
+                    {% if v['image'] %}
+                    <div class="ratio ratio-1x1">
+                        <img src="{{ url_for('static', filename=v['image']) }}" class="card-img-top object-fit-cover" alt="{{ v['name'] }}">
+                    </div>
+                    {% else %}
+                    <div class="ratio ratio-1x1 bg-light d-flex align-items-center justify-content-center">
+                        <i class="fas fa-user fa-3x text-secondary d-flex align-items-center justify-content-center" aria-hidden="true"></i>
+                    </div>
+                    {% endif %}
                     <div class="card-body">
-                        <h5 class="card-title">Billymer Salamat</h5>
-                        <p class="card-text">Volunteer Lead Web Developer</p>
-                        <p class="card-text">
-                            <a href="https://github.com/floodro" target="_blank">
+                        <h5 class="card-title">{{ v['name'] }}</h5>
+                        <p class="card-text text-muted">{{ v['role'] }}</p>
+                        <p class="card-text mb-0">
+                            {% if v['github_url'] %}
+                            <a href="{{ v['github_url'] }}" target="_blank" aria-label="{{ v['name'] }} on GitHub">
                                 <i class="fab fa-github fa-2x"></i>
                             </a>
-                            <a href="https://www.linkedin.com/in/billysalamat/" target="_blank" class="me-1">
+                            {% endif %}
+                            {% if v['linkedin_url'] %}
+                            <a href="{{ v['linkedin_url'] }}" target="_blank" class="me-1" aria-label="{{ v['name'] }} on LinkedIn">
                                 <i class="fab fa-linkedin fa-2x"></i>
                             </a>
+                            {% endif %}
                         </p>
                     </div>
                 </div>
             </div>
-            <!-- Developer 2 -->
-            <div class="col-md-4 mb-4">
-                <div class="card">
-                    <img src="{{ url_for('static', filename='TPP-Cheena.png') }}" class="card-img-top" alt="Mentor 1">
-                    <div class="card-body">
-                        <h5 class="card-title">China Mae Gonzales</h5>
-                        <p class="card-text">Volunteer Web Developer</p>
-                        <p class="card-text">
-                            <a href="https://github.com/chinagonzales" target="_blank">
-                                <i class="fab fa-github fa-2x"></i>
-                            </a>
-                            <a href="https://www.linkedin.com/in/china-mae-gonzales/" target="_blank" class="me-1">
-                                <i class="fab fa-linkedin fa-2x"></i>
-                            </a>
-                        </p>
-                    </div>
-                </div>
-            </div>       
-            <!-- Developer 3 -->
-            <div class="col-md-4 mb-4">
-                <div class="card">
-                    <img src="{{ url_for('static', filename='TPP-Cali.png') }}" class="card-img-top" alt="Mentor 1">
-                    <div class="card-body">
-                        <h5 class="card-title">Caryll Labay</h5>
-                        <p class="card-text">Volunteer Web Developer</p>
-                        <p class="card-text">
-                            <a href="https://github.com/caryll-labay" target="_blank">
-                                <i class="fab fa-github fa-2x"></i>
-                            </a>
-                            <a href="https://www.linkedin.com/in/caryll-labay/" target="_blank" class="me-1">
-                                <i class="fab fa-linkedin fa-2x"></i>
-                            </a>
-                        </p>
-                    </div>
-                </div>
-            </div>                        
-            <!-- Developer 4 -->
-            <div class="col-md-4 mb-4">
-                <div class="card">
-                    <img src="{{ url_for('static', filename='TPP-Herald.png') }}" class="card-img-top" alt="Mentor 1">
-                    <div class="card-body">
-                        <h5 class="card-title">Herald Labial</h5>
-                        <p class="card-text">Volunteer Web Developer</p>
-                        <p class="card-text">
-                            <a href="https://github.com/orgs/dataengineeringpilipinas/people/harkDherald" target="_blank">
-                                <i class="fab fa-github fa-2x"></i>
-                            </a>
-                            <a href="https://www.linkedin.com/in/herald-labial-7860a7135/" target="_blank" class="me-1">
-                                <i class="fab fa-linkedin fa-2x"></i>
-                            </a>
-                        </p>
-                    </div>
-                </div>
-            </div>       
-            <!-- Add more developers as needed -->                  
+            {% endfor %}
         </div>
     </div>
 {% endblock %}
