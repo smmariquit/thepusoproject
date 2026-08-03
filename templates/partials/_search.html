@@ -22,6 +22,15 @@
         border-radius: 6px;
         font-size: 16px;
         transition: border-color 0.15s ease;
+        /* A placeholder longer than the box ends in an ellipsis instead of
+           being chopped mid-word. Keep 16px: iOS Safari zooms the page in on
+           focus for anything smaller. */
+        text-overflow: ellipsis;
+    }
+    @media (max-width: 575.98px) {
+        .search-input {
+            padding: 12px 12px;
+        }
     }
     .search-input:focus {
         outline: none;
